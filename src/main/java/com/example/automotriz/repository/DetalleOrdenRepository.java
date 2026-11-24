@@ -38,4 +38,20 @@ public interface DetalleOrdenRepository extends JpaRepository<DetalleOrdenEntity
             "group by d.nombre order by count(d) desc")
     List<Object[]> topServicios(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta,
                                 Pageable pageable);
+
+    // ---------- Reportes ----------
+
+    @Query("select s.categoria, count(d), sum(d.subtotal) from DetalleOrdenEntity d join d.servicio s " +
+            "where d.orden.estado = 'FINALIZADA' " +
+            "and d.orden.fechaHoraSalida >= :desde and d.orden.fechaHoraSalida < :hasta " +
+            "group by s.categoria")
+    List<Object[]> rentabilidadPorCategoria(@Param("desde") LocalDateTime desde,
+                                            @Param("hasta") LocalDateTime hasta);
+
+    @Query("select a.idArticulo, sum(d.cantidad) from DetalleOrdenEntity d join d.articulo a " +
+            "where d.tipo = 'ARTICULO' and d.orden.estado = 'FINALIZADA' " +
+            "and d.orden.fechaHoraSalida >= :desde and d.orden.fechaHoraSalida < :hasta " +
+            "group by a.idArticulo")
+    List<Object[]> consumoPorArticulo(@Param("desde") LocalDateTime desde,
+                                      @Param("hasta") LocalDateTime hasta);
 }

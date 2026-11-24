@@ -22,6 +22,7 @@
     <link rel="stylesheet" th:href="@{/css/ordenes.css}">
     <link rel="stylesheet" th:href="@{/css/administracion.css}">
     <link rel="stylesheet" th:href="@{/css/almacen.css}">
+    <link rel="stylesheet" th:href="@{/css/reportes.css}">
 </head>
 
 
@@ -43,33 +44,41 @@
 
     <!-- Contenido central dinámico en Index.html -->
     <main class="content">
-        <th:block th:switch="${vista}">
 
-            <th:block th:case="'citas'">
-                <div th:replace="~{fragments/citas :: content}"></div>
+        <!-- Si hay un reporte seleccionado, se muestra en lugar de la pantalla del módulo -->
+        <th:block th:if="${reporte != null}">
+            <div th:replace="~{fragments/reportes :: content}"></div>
+        </th:block>
+
+        <th:block th:if="${reporte == null}">
+            <th:block th:switch="${vista}">
+
+                <th:block th:case="'citas'">
+                    <div th:replace="~{fragments/citas :: content}"></div>
+                </th:block>
+
+                <th:block th:case="'ordenes'">
+                    <div th:replace="~{fragments/ordenes :: content}"></div>
+                </th:block>
+
+                <th:block th:case="'comprobante'">
+                    <div th:replace="~{fragments/comprobante :: content}"></div>
+                </th:block>
+
+                <th:block th:case="'almacen'">
+                    <div th:replace="~{fragments/almacen :: content}"></div>
+                </th:block>
+
+                <th:block th:case="'administracion'">
+                    <div th:replace="~{fragments/administracion :: content}"></div>
+                </th:block>
+
+                <!-- Dashboard predeterminado: siempre al final -->
+                <th:block th:case="*">
+                    <div th:replace="~{fragments/dashboard :: content}"></div>
+                </th:block>
+
             </th:block>
-
-            <th:block th:case="'ordenes'">
-                <div th:replace="~{fragments/ordenes :: content}"></div>
-            </th:block>
-
-            <th:block th:case="'comprobante'">
-                <div th:replace="~{fragments/comprobante :: content}"></div>
-            </th:block>
-
-            <th:block th:case="'almacen'">
-                <div th:replace="~{fragments/almacen :: content}"></div>
-            </th:block>
-
-            <th:block th:case="'administracion'">
-                <div th:replace="~{fragments/administracion :: content}"></div>
-            </th:block>
-
-            <!-- Dashboard predeterminado: siempre al final -->
-            <th:block th:case="*">
-                <div th:replace="~{fragments/dashboard :: content}"></div>
-            </th:block>
-
         </th:block>
     </main>
 </div>

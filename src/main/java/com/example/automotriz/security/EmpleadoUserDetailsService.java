@@ -12,7 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EmpleadoUserDetailsService implements UserDetailsService {
     private final EmpleadoRepository empleadoRepository;
-    public EmpleadoUserDetailsService(EmpleadoRepository empleadoRepository) {this.empleadoRepository = empleadoRepository;}
+    private final LoginAttemptService intentos;
+
+    public EmpleadoUserDetailsService(EmpleadoRepository empleadoRepository, LoginAttemptService intentos) {
+        this.empleadoRepository = empleadoRepository;
+        this.intentos = intentos;
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -20,11 +25,11 @@ public class EmpleadoUserDetailsService implements UserDetailsService {
         EmpleadoEntity empleado = empleadoRepository.findByUsuarioOrCorreo(username, username)
                 .orElseThrow(() -> new UsernameNotFoundException("Empleado no encontrado"));
 
-        return User.withUsername(
-                empleado.getUsuario())
+        return User.withUsername(empleado.getUsuario())
                 .password(empleado.getContrasenia())
                 .authorities("ROLE_" + empleado.getRol())
                 .disabled(!empleado.isActivo())
+                .accountLocked(intentos.estaBloqueado(empleado.getUsuario()))
                 .build();
     }
 }

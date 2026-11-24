@@ -40,7 +40,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    DaoAuthenticationProvider authenticationProvider,
-                                                   SessionRegistry sessionRegistry) throws Exception {
+                                                   SessionRegistry sessionRegistry,
+                                                   LoginFailureHandler loginFailureHandler,
+                                                   LoginAttemptService loginAttemptService) throws Exception {
         http
                 .authenticationProvider(authenticationProvider)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
@@ -60,6 +62,11 @@ public class SecurityConfig {
                         .requestMatchers("/ordenes/**").hasAnyRole(ADMIN, MECANICO)
                         .requestMatchers("/almacen/**", "/articulos/**").hasAnyRole(ADMIN, ALMACEN)
 
+                        .requestMatchers("/reportes/rotacion/**").hasAnyRole(ADMIN, ALMACEN)
+                        .requestMatchers("/reportes/ordenes-estado/**").hasAnyRole(ADMIN, RECEPCION)
+                        .requestMatchers("/reportes/historial-vehiculo/**").hasAnyRole(ADMIN, MECANICO)
+                        .requestMatchers("/reportes/**").hasRole(ADMIN)   // ingresos, rentabilidad, productividad
+
                         .anyRequest().authenticated()
                 )
 
@@ -69,6 +76,9 @@ public class SecurityConfig {
                         .usernameParameter("username")
                         .passwordParameter("password")
                         .successHandler((req, res, auth) -> {
+                            // Login correcto: se reinicia el contador de fallos
+                            loginAttemptService.limpiar(auth.getName());
+
                             // El perfil elegido en la pantalla debe coincidir con el rol real
                             String perfil = req.getParameter("perfil");
                             if (perfil == null || !tieneRol(auth, perfil)) {
@@ -78,7 +88,7 @@ public class SecurityConfig {
                             }
                             res.sendRedirect(req.getContextPath() + rutaInicio(auth));
                         })
-                        .failureUrl("/login?error")
+                        .failureHandler(loginFailureHandler)
                         .permitAll()
                 )
 

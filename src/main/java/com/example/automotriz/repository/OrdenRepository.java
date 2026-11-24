@@ -40,4 +40,8 @@ public interface OrdenRepository extends JpaRepository<OrdenEntity, Integer> {
     @Query("select o from OrdenEntity o join fetch o.cita c join fetch c.cliente join fetch c.vehiculo " +
             "where o.fechaHoraIngreso >= :desde and o.fechaHoraIngreso < :hasta order by o.idOrden desc")
     List<OrdenEntity> listarPorRango(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
+
+    @Query("select o from OrdenEntity o join fetch o.cita c join fetch c.cliente join fetch c.vehiculo v " +
+            "where v.idVehiculo = :idVehiculo and o.estado <> 'CANCELADA' order by o.fechaHoraIngreso desc")
+    List<OrdenEntity> historialPorVehiculo(@Param("idVehiculo") Integer idVehiculo);
 }

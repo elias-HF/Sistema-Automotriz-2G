@@ -1,0 +1,104 @@
+<div th:fragment="content" xmlns:th="http://www.thymeleaf.org">
+
+  <div class="page-heading mb-3 d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+      <h1 th:text="${datos.titulo()}">REPORTE</h1>
+      <p th:text="${datos.descripcion()}"></p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm no-print" th:href="@{${moduloUrl}}">
+      <i class="bi bi-arrow-left me-1"></i>Volver al módulo
+    </a>
+  </div>
+
+  <!-- FILTROS -->
+  <form class="date-filter d-flex flex-wrap align-items-center gap-2 mb-3 no-print"
+        th:action="@{/reportes/{t}(t=${reporte})}" method="get">
+
+    <th:block th:if="${reporte != 'historial-vehiculo'}">
+      <label for="desde">Período:</label>
+      <input class="form-control date-input" type="date" id="desde" name="desde" th:value="${desde}" required>
+      <span>a</span>
+      <input class="form-control date-input" type="date" id="hasta" name="hasta" th:value="${hasta}" required>
+    </th:block>
+
+    <th:block th:if="${reporte == 'ordenes-estado'}">
+      <select class="form-select" name="estado" style="width: 170px" aria-label="Estado">
+        <option value="" th:selected="${estado == ''}">Todos los estados</option>
+        <option value="FINALIZADA" th:selected="${estado == 'FINALIZADA'}">Finalizadas</option>
+        <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendientes</option>
+        <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}">Canceladas</option>
+      </select>
+    </th:block>
+
+    <th:block th:if="${reporte == 'rotacion'}">
+      <select class="form-select" name="estado" style="width: 190px" aria-label="Stock">
+        <option value="" th:selected="${estado == ''}">Todos los artículos</option>
+        <option value="CRITICO" th:selected="${estado == 'CRITICO'}">Solo stock crítico</option>
+      </select>
+    </th:block>
+
+    <th:block th:if="${reporte == 'historial-vehiculo'}">
+      <label for="vehiculoId">Vehículo:</label>
+      <select class="form-select" id="vehiculoId" name="vehiculoId" style="max-width: 440px" required>
+        <option value="">Selecciona un vehículo...</option>
+        <option th:each="v : ${vehiculos}"
+                th:value="${v.idVehiculo}"
+                th:selected="${vehiculoId != null and vehiculoId == v.idVehiculo}"
+                th:text="|${v.placa} - ${v.marca} ${v.modelo} (${v.nombreCliente})|"></option>
+      </select>
+    </th:block>
+
+    <button class="btn btn-primary px-4" type="submit">
+      <i class="bi bi-arrow-repeat me-1"></i> Generar
+    </button>
+  </form>
+
+  <!-- INDICADORES -->
+  <div class="row g-3 mb-3" th:if="${!#lists.isEmpty(datos.indicadores())}">
+    <div class="col-12 col-md-6 col-xl-3" th:each="i : ${datos.indicadores()}">
+      <article class="metric-card">
+        <div class="metric-info">
+          <span th:text="${i.etiqueta()}"></span>
+          <strong th:text="${i.valor()}"></strong>
+        </div>
+        <div class="metric-icon"><i class="bi bi-bar-chart-line-fill"></i></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <section class="panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h2 class="section-title mb-0">DETALLE DEL REPORTE</h2>
+      <div class="d-flex gap-2 no-print">
+        <a class="btn btn-success btn-sm"
+           th:href="@{/reportes/{t}/excel(t=${reporte},desde=${desde},hasta=${hasta},estado=${estado},vehiculoId=${vehiculoId})}">
+          <i class="bi bi-file-earmark-excel-fill me-1"></i>Exportar a Excel
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+          <i class="bi bi-printer-fill me-1"></i>Imprimir
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 tabla-reporte">
+        <thead>
+        <tr>
+          <th th:each="h : ${datos.encabezados()}" th:text="${h}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="fila : ${datos.filas()}">
+          <td th:each="celda : ${fila}" th:text="${celda}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(datos.filas())}">
+          <td th:colspan="${#arrays.length(datos.encabezados())}" class="text-center text-muted py-4">
+            No hay datos para mostrar con los filtros seleccionados.
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

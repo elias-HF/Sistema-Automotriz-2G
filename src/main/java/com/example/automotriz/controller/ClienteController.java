@@ -25,10 +25,6 @@ public class ClienteController {
         return "view/Index";
     }
 
-    /*@GetMapping()
-    public String listarClientesFiltrados(Model model) {
-        return "view/Index";
-    }*/
     @PostMapping("/registrar")
     public String registrarClientes(@Valid @ModelAttribute ClienteModel clienteModel,
                                     BindingResult result, RedirectAttributes redirect) {
@@ -77,8 +73,13 @@ public class ClienteController {
     }
 
     @PostMapping("/activar")
-    public String activarClientes(@RequestParam Integer id){
-        clienteService.activarCliente(id);
+    public String activarClientes(@RequestParam Integer id, RedirectAttributes redirect) {
+        try {
+            clienteService.activarCliente(id);
+            toast.exito(redirect, "Cliente activado");
+        } catch (IllegalArgumentException e) {
+            toast.error(redirect, e.getMessage());
+        }
         return "redirect:/administracion?elemento=clientes";
     }
 

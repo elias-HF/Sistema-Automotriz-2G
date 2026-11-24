@@ -84,12 +84,13 @@
     <div id="toastLogin"
          class="toast align-items-center border-0"
          role="alert" aria-live="assertive" aria-atomic="true"
-         th:if="${param.error != null or param.perfil != null or param.expirada != null or param.logout != null or mensaje != null}"
-         th:with="tipo=${param.logout != null} ? 'success' : (${mensaje != null} ? 'info' : (${param.error != null} ? 'danger' : 'warning')),
-                  texto=${param.error != null} ? 'Usuario o contraseña incorrectos.'
+         th:if="${param.error != null or param.bloqueado != null or param.perfil != null or param.expirada != null or param.logout != null or mensaje != null}"
+         th:with="tipo=${param.logout != null} ? 'success' : (${mensaje != null} ? 'info' : (${param.error != null or param.bloqueado != null} ? 'danger' : 'warning')),
+                  texto=${param.bloqueado != null} ? 'Cuenta bloqueada temporalmente por demasiados intentos fallidos. Intenta de nuevo en unos minutos o pide ayuda al administrador.'
+                      : (${param.error != null} ? (${param.intentos != null} ? 'Usuario o contraseña incorrectos. Intentos restantes: ' + ${param.intentos[0]} : 'Usuario o contraseña incorrectos.')
                       : (${param.perfil != null} ? 'El perfil seleccionado no corresponde a tu usuario.'
                       : (${param.expirada != null} ? 'Tu sesión fue cerrada por un administrador. Inicia sesión nuevamente.'
-                      : (${param.logout != null} ? 'Has cerrado sesión correctamente.' : ${mensaje})))"
+                      : (${param.logout != null} ? 'Has cerrado sesión correctamente.' : ${mensaje}))))"
          th:classappend="'text-bg-' + ${tipo}">
         <div class="d-flex">
             <div class="toast-body" th:text="${texto}"></div>

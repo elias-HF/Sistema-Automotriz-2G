@@ -5,6 +5,18 @@
             <p>Consulta el estado general del taller y sus principales indicadores.</p>
         </div>
 
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/reportes/ingresos}">
+                <i class="bi bi-cash-stack me-1"></i>Ingresos por periodo
+            </a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/reportes/rentabilidad}">
+                <i class="bi bi-pie-chart-fill me-1"></i>Rentabilidad por servicio
+            </a>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/reportes/productividad}">
+                <i class="bi bi-people-fill me-1"></i>Productividad del personal
+            </a>
+        </div>
+
         <!-- Filtros de fechas para la información del taller -->
         <form class="date-filter d-flex flex-wrap align-items-center gap-2 mb-3" th:action="@{/dashboard}" method="get">
             <label for="desde">Filtrar por fechas:</label>

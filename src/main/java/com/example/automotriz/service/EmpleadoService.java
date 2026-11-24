@@ -4,6 +4,7 @@ import com.example.automotriz.adapter.EmpleadoAdapter;
 import com.example.automotriz.entity.EmpleadoEntity;
 import com.example.automotriz.model.EmpleadoModel;
 import com.example.automotriz.repository.EmpleadoRepository;
+import com.example.automotriz.security.LoginAttemptService;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,15 +21,18 @@ public class EmpleadoService {
     private final EmpleadoAdapter empleadoAdapter;
     private final PasswordEncoder passwordEncoder;
     private final SessionRegistry sessionRegistry;
+    private final LoginAttemptService loginAttemptService;
 
     public EmpleadoService(EmpleadoRepository empleadoRepository,
                            EmpleadoAdapter empleadoAdapter,
                            PasswordEncoder passwordEncoder,
-                           SessionRegistry sessionRegistry) {
+                           SessionRegistry sessionRegistry,
+                           LoginAttemptService loginAttemptService) {
         this.empleadoRepository = empleadoRepository;
         this.empleadoAdapter = empleadoAdapter;
         this.passwordEncoder = passwordEncoder;
         this.sessionRegistry = sessionRegistry;
+        this.loginAttemptService = loginAttemptService;
     }
 
     private void cerrarSesiones(String usuario) {
@@ -92,6 +96,7 @@ public class EmpleadoService {
         entity.setRol(model.getRol());
         if (cambiaClave) {
             entity.setContrasenia(passwordEncoder.encode(model.getContrasenia()));
+            loginAttemptService.limpiar(usuarioAnterior);
         }
 
         empleadoRepository.saveAndFlush(entity);
@@ -120,6 +125,7 @@ public class EmpleadoService {
         EmpleadoEntity entity = empleadoRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Empleado no encontrado"));
         entity.setActivo(true);
+        loginAttemptService.limpiar(entity.getUsuario());
         empleadoRepository.save(entity);
     }
 

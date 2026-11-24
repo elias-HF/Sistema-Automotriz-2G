@@ -4,6 +4,10 @@
         <p>Emite y modifica comprobantes a partir de las órdenes de servicio finalizadas.</p>
     </div>
 
+    <a class="btn btn-outline-primary btn-sm mb-3" th:href="@{/reportes/ordenes-estado}">
+        <i class="bi bi-list-check me-1"></i>Reporte de estado de las órdenes
+    </a>
+
     <!-- SELECTOR DE ORDEN -->
     <section class="panel mb-3">
         <form th:action="@{/comprobante}" method="get" class="row g-2 align-items-center">

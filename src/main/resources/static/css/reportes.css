@@ -1,0 +1,21 @@
+.tabla-reporte {
+    font-size: .85rem;
+}
+
+.tabla-reporte thead th {
+    background: #f5b719;
+    color: #fff;
+    border-color: #e8c66d;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.tabla-reporte td {
+    padding: 7px 10px;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
